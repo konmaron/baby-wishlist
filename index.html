@@ -741,7 +741,7 @@
                 <div class="sub-item-name">${sub.name[lang]}</div>
                 <a href="${sub.link}" target="_blank" rel="noopener noreferrer">${STR[lang].linkText}</a>
               </div>
-              <button class="sub-select-btn ${cls}" data-id="${sub.id}" ${(state === 'locked' || pendingItems.has(sub.id)) ? 'disabled' : ''}>${label}</button>
+              <button class="sub-select-btn ${cls}" data-id="${sub.id}" ${state === 'locked' ? 'disabled' : ''}>${label}</button>
             </div>`;
         }).join('');
 
@@ -774,7 +774,7 @@
 
         let btnHtml = '';
         if (gift.type !== 'none' || true) {
-          btnHtml = `<button class="select-btn ${btnCls}" data-id="${gift.id}" ${(isLocked || pendingItems.has(gift.id)) ? 'disabled' : ''}>${btnLabel}</button>`;
+          btnHtml = `<button class="select-btn ${btnCls}" data-id="${gift.id}" ${isLocked ? 'disabled' : ''}>${btnLabel}</button>`;
         }
 
         card.innerHTML = `
@@ -841,11 +841,13 @@
           throw new Error(result.error || 'sheet write failed');
         }
       } else {
-        takenState[id] = !!result.taken;
+        const serverTaken = !!result.taken;
+        if (takenState[id] !== serverTaken) {
+          takenState[id] = serverTaken;
+          render();
+          renderModal();
+        }
       }
-
-      render();
-      renderModal();
     } catch (e) {
       console.error('Storage error:', e);
       pendingItems.delete(id);
