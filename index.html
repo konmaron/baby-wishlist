@@ -6,6 +6,17 @@
 <title>Wishlist</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<script>
+  // Start loading shared gift state immediately, before the large inline page script is parsed.
+  window.WISHLIST_API_URL = "https://script.google.com/macros/s/AKfycbxDkJ2stANmT3HFyjjWOsknvW-lp9KxWwgwicm6AwNDr1ZtmZJ6hUzYW6YwffFo_bSLng/exec";
+  window.__wishlistStatePromise = fetch(window.WISHLIST_API_URL, { cache: 'no-store' })
+    .then(response => {
+      if (!response.ok) throw new Error('sheet read failed: ' + response.status);
+      return response.json();
+    });
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -583,16 +594,16 @@
       link: "https://www.agalease-baby.co.il/products/12088?variant=43220477509721"
     },
     {
-      id: "g8", type: "single",
+      id: "g8", type: "multi",
       name: { ru: "Праздничная одежда", en: "Dressy outfits" },
       desc: {
-        ru: "У нас невероятное количество ползунков и боди — но если всё же хотите порадовать нас нарядной одеждой, вот примеры (3 мес. для короткого рукава, 3–6 мес. преимущественно для длинного).",
-        en: "We already have an insane number of onesies and bodysuits — but if you'd still like to spoil us with something dressy, here are a few examples (3 months for short sleeve, 3–6 months mostly for long sleeve)."
+        ru: "У нас невероятное количество ползунков и боди — но если всё же хотите порадовать нас нарядной одеждой, можно выбрать один вариант или несколько (3 мес. для короткого рукава, 3–6 мес. преимущественно для длинного).",
+        en: "We already have an insane number of onesies and bodysuits — but if you'd still like to spoil us with something dressy, you can pick one option or several (3 months for short sleeve, 3–6 months mostly for long sleeve)."
       },
-      exampleLinks: [
-        "https://www.next.co.il/en/style/su834216/h92655",
-        "https://www.next.co.il/en/style/sv011280/v56068",
-        "https://www.next.co.il/en/style/su833246/h92222"
+      items: [
+        { id: "g8-1", name: { ru: "Вариант 1", en: "Option 1" }, link: "https://www.next.co.il/en/style/su834216/h92655" },
+        { id: "g8-2", name: { ru: "Вариант 2", en: "Option 2" }, link: "https://www.next.co.il/en/style/sv011280/v56068" },
+        { id: "g8-3", name: { ru: "Вариант 3", en: "Option 3" }, link: "https://www.next.co.il/en/style/su833246/h92222" }
       ]
     },
     {
@@ -658,11 +669,13 @@
   };
 
   // Google Apps Script Web App URL — handles reading/writing gift selections in the Sheet
-  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDkJ2stANmT3HFyjjWOsknvW-lp9KxWwgwicm6AwNDr1ZtmZJ6hUzYW6YwffFo_bSLng/exec";
+  const GOOGLE_SCRIPT_URL = window.WISHLIST_API_URL;
 
   let lang = 'ru';
   let takenState = {};      // { itemId: true/false }  — shared, everyone sees this
   let mySelections = [];    // [itemId, ...]            — private to this user
+  let stateLoaded = false;
+  const pendingItems = new Set();
 
   // lookup: id -> { name:{ru,en}, link, parentName:{ru,en}|null }
   const LOOKUP = {};
@@ -681,7 +694,13 @@
     document.documentElement.lang = l;
     document.getElementById('btn-ru').classList.toggle('active', l === 'ru');
     document.getElementById('btn-en').classList.toggle('active', l === 'en');
-    render();
+
+    if (stateLoaded) {
+      render();
+    } else {
+      // Keep the gift grid in loading state until we know what is already taken.
+      applyStaticText();
+    }
   }
 
   function applyStaticText() {
@@ -722,7 +741,7 @@
                 <div class="sub-item-name">${sub.name[lang]}</div>
                 <a href="${sub.link}" target="_blank" rel="noopener noreferrer">${STR[lang].linkText}</a>
               </div>
-              <button class="sub-select-btn ${cls}" data-id="${sub.id}" ${state === 'locked' ? 'disabled' : ''}>${label}</button>
+              <button class="sub-select-btn ${cls}" data-id="${sub.id}" ${(state === 'locked' || pendingItems.has(sub.id)) ? 'disabled' : ''}>${label}</button>
             </div>`;
         }).join('');
 
@@ -755,7 +774,7 @@
 
         let btnHtml = '';
         if (gift.type !== 'none' || true) {
-          btnHtml = `<button class="select-btn ${btnCls}" data-id="${gift.id}" ${isLocked ? 'disabled' : ''}>${btnLabel}</button>`;
+          btnHtml = `<button class="select-btn ${btnCls}" data-id="${gift.id}" ${(isLocked || pendingItems.has(gift.id)) ? 'disabled' : ''}>${btnLabel}</button>`;
         }
 
         card.innerHTML = `
@@ -776,11 +795,30 @@
     updateFab();
   }
 
+  function persistMySelections() {
+    try { localStorage.setItem('my-selections', JSON.stringify(mySelections)); } catch (e) {}
+  }
+
   async function toggleItem(id, parentName) {
-    const btns = document.querySelectorAll(`[data-id="${id}"]`);
-    btns.forEach(b => b.disabled = true);
+    if (pendingItems.has(id)) return;
 
     const goingToMine = !mySelections.includes(id);
+    const wasMine = mySelections.includes(id);
+    const previousTaken = !!takenState[id];
+
+    // Optimistic UI: reflect the click immediately instead of waiting for Google Sheets.
+    pendingItems.add(id);
+    if (goingToMine) {
+      if (!mySelections.includes(id)) mySelections.push(id);
+      takenState[id] = true;
+    } else {
+      mySelections = mySelections.filter(x => x !== id);
+      takenState[id] = false;
+    }
+    persistMySelections();
+    render();
+    renderModal();
+
     try {
       const response = await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
@@ -788,24 +826,41 @@
         body: JSON.stringify({ id, taken: goingToMine })
       });
       if (!response.ok) throw new Error('sheet write failed: ' + response.status);
-      const newState = await response.json();
 
-      let newMine = mySelections.slice();
-      if (goingToMine) {
-        if (!newMine.includes(id)) newMine.push(id);
+      // Backend returns only the changed item, which keeps POST responses tiny and fast.
+      const result = await response.json();
+      pendingItems.delete(id);
+
+      if (!result.ok) {
+        // Another guest may have reserved the same item milliseconds earlier.
+        if (result.conflict) {
+          takenState[id] = true;
+          mySelections = mySelections.filter(x => x !== id);
+          persistMySelections();
+        } else {
+          throw new Error(result.error || 'sheet write failed');
+        }
       } else {
-        newMine = newMine.filter(x => x !== id);
+        takenState[id] = !!result.taken;
       }
-      try { localStorage.setItem('my-selections', JSON.stringify(newMine)); } catch (e) {}
 
-      takenState = newState;
-      mySelections = newMine;
       render();
       renderModal();
     } catch (e) {
       console.error('Storage error:', e);
+      pendingItems.delete(id);
+
+      // Roll back only this item; do not disturb other in-flight selections.
+      takenState[id] = previousTaken;
+      if (wasMine) {
+        if (!mySelections.includes(id)) mySelections.push(id);
+      } else {
+        mySelections = mySelections.filter(x => x !== id);
+      }
+      persistMySelections();
+      render();
+      renderModal();
       alert(STR[lang].error);
-      btns.forEach(b => b.disabled = false);
     }
   }
 
@@ -847,20 +902,25 @@
   }
 
   async function loadState() {
-    try {
-      const response = await fetch(GOOGLE_SCRIPT_URL);
-      if (!response.ok) throw new Error('sheet read failed: ' + response.status);
-      takenState = await response.json();
-    } catch (e) {
-      console.error('Failed loading state:', e);
-    }
-
+    // Local state is instant and can be prepared while the shared state request is in flight.
     try {
       const personal = localStorage.getItem('my-selections');
       mySelections = personal ? JSON.parse(personal) : [];
-    } catch (e) { mySelections = []; }
+    } catch (e) {
+      mySelections = [];
+    }
+    updateFab();
 
-    render();
+    try {
+      // This promise was started in <head>, so in most cases it is already partly/fully resolved.
+      takenState = await window.__wishlistStatePromise;
+      stateLoaded = true;
+      render();
+    } catch (e) {
+      console.error('Failed loading state:', e);
+      const grid = document.getElementById('grid');
+      grid.innerHTML = `<div class="loading-state">${lang === 'ru' ? 'Не удалось загрузить актуальный список подарков. Обновите страницу.' : 'Could not load the current gift list. Please refresh the page.'}</div>`;
+    }
   }
 
   function makeConfetti() {
