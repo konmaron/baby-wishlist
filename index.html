@@ -79,7 +79,7 @@
   .lang-switch button {
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 18px;
+    font-size: 16px;
     letter-spacing: 0.06em;
     background: rgba(255,255,255,0.85);
     backdrop-filter: blur(6px);
@@ -157,7 +157,7 @@
   }
 
   .eyebrow {
-    font-size: 18px;
+    font-size: 16px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--sage-deep);
@@ -180,7 +180,7 @@
     margin: 0 auto;
     color: var(--ink-muted);
     line-height: 1.65;
-    font-size: 18px;
+    font-size: 16px;
     text-align: center;
   }
 
@@ -196,7 +196,7 @@
     border: 1.5px solid var(--card-border);
     border-radius: 16px;
     color: var(--ink);
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.55;
     box-shadow: 0 8px 22px rgba(201, 94, 128, 0.08);
   }
@@ -222,7 +222,7 @@
     gap: 12px;
     margin: 30px 0 22px;
     color: var(--sage-deep);
-    font-size: 18px;
+    font-size: 16px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-weight: 800;
@@ -239,6 +239,9 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 18px;
+    /* Cards keep their natural content height. JS only equalizes regular
+       cards that actually sit next to each other in the same desktop row. */
+    align-items: start;
   }
 
   .card {
@@ -257,9 +260,12 @@
   .card.taken { background: var(--taken-bg); opacity: 0.75; }
   .card.taken:hover { transform: none; box-shadow: none; }
 
-  /* Ordinary gift cards stay the same height; multi-select cards grow naturally. */
+  /* Regular cards use their natural height. On desktop, cards in the same
+     row are equalized to that row's tallest regular card by JS, avoiding
+     one oversized fixed height for the whole wishlist. */
   .card.standard-card {
-    height: 500px;
+    height: auto;
+    min-height: 0;
     display: flex;
     flex-direction: column;
   }
@@ -270,7 +276,7 @@
     justify-content: space-between;
     gap: 12px;
     min-height: 28px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .badge-icon {
@@ -280,7 +286,7 @@
   }
 
   .gift-price {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 800;
     color: var(--sage-deep);
     background: var(--bg-2);
@@ -294,16 +300,16 @@
     font-family: 'Baloo 2', sans-serif;
     font-weight: 600;
     font-size: 20px;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     line-height: 1.3;
     color: var(--ink);
   }
 
   .item-desc {
     color: var(--ink-muted);
-    font-size: 18px;
-    line-height: 1.55;
-    margin: 0 0 14px;
+    font-size: 16px;
+    line-height: 1.48;
+    margin: 0 0 10px;
   }
 
   .item-link {
@@ -311,7 +317,7 @@
     align-items: center;
     gap: 5px;
     color: var(--sky);
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     text-decoration: none;
     margin: 0 0 6px;
@@ -321,8 +327,8 @@
   .example-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 12px;
-    margin: 0 0 14px;
+    gap: 5px 12px;
+    margin: 0 0 10px;
   }
 
   .select-btn {
@@ -330,7 +336,7 @@
     width: 100%;
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 18px;
+    font-size: 16px;
     padding: 13px 14px;
     border-radius: 11px;
     border: none;
@@ -349,8 +355,38 @@
   }
 
   @media (max-width: 520px) {
-    .card.standard-card { height: 520px; }
-    .wrap { padding-left: 16px; padding-right: 16px; }
+    .wrap { padding-left: 14px; padding-right: 14px; }
+    .grid { gap: 14px; }
+
+    /* On mobile there is only one card per row, so fixed equal heights only
+       create empty space. Let each regular card fit its content. */
+    .card.standard-card {
+      height: auto;
+      min-height: 0;
+      padding: 16px 16px 15px;
+    }
+
+    .gift-meta {
+      margin-bottom: 6px;
+    }
+
+    .item-name {
+      margin-bottom: 6px;
+    }
+
+    .item-desc {
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .example-links {
+      margin-bottom: 8px;
+      gap: 4px 10px;
+    }
+
+    .standard-card .select-btn {
+      margin-top: 12px;
+    }
   }
 
   .select-btn.available {
@@ -394,9 +430,9 @@
   }
   .sub-item.taken { opacity: 0.6; }
   .sub-item-info { flex: 1; min-width: 140px; }
-  .sub-item-name { font-weight: 700; font-size: 18px; }
+  .sub-item-name { font-weight: 700; font-size: 16px; }
   .sub-item-info a {
-    font-size: 18px;
+    font-size: 16px;
     color: var(--sky);
     text-decoration: none;
     font-weight: 700;
@@ -405,7 +441,7 @@
   .sub-select-btn {
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 18px;
+    font-size: 16px;
     padding: 9px 13px;
     border-radius: 9px;
     border: none;
@@ -421,7 +457,7 @@
     text-align: center;
     margin-top: 50px;
     color: var(--ink-faint);
-    font-size: 18px;
+    font-size: 16px;
     line-height: 1.7;
   }
 
@@ -429,7 +465,7 @@
     text-align: center;
     color: var(--ink-faint);
     padding: 40px 0;
-    font-size: 18px;
+    font-size: 16px;
     grid-column: 1 / -1;
   }
 
@@ -446,7 +482,7 @@
     padding: 14px 20px;
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 18px;
+    font-size: 16px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -463,7 +499,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 16px;
   }
 
   /* ---- modal ---- */
@@ -512,7 +548,7 @@
     border-radius: 999px;
     width: 32px;
     height: 32px;
-    font-size: 18px;
+    font-size: 16px;
     cursor: pointer;
     color: var(--ink-muted);
   }
@@ -520,7 +556,7 @@
   .modal-empty {
     text-align: center;
     color: var(--ink-faint);
-    font-size: 18px;
+    font-size: 16px;
     padding: 30px 10px;
   }
 
@@ -533,9 +569,9 @@
     border-bottom: 1px solid var(--bg-2);
   }
   .modal-item:last-child { border-bottom: none; }
-  .modal-item-name { font-weight: 700; font-size: 18px; }
-  .modal-item-parent { font-size: 18px; color: var(--ink-faint); }
-  .modal-item a { font-size: 18px; color: var(--sky); text-decoration: none; font-weight: 700; }
+  .modal-item-name { font-weight: 700; font-size: 16px; }
+  .modal-item-parent { font-size: 16px; color: var(--ink-faint); }
+  .modal-item a { font-size: 16px; color: var(--sky); text-decoration: none; font-weight: 700; }
   .modal-item a:hover { text-decoration: underline; }
   .modal-remove {
     background: transparent;
@@ -543,7 +579,7 @@
     color: var(--ink-faint);
     border-radius: 9px;
     padding: 6px 10px;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -924,6 +960,31 @@
     return 'available';
   }
 
+  function equalizeDesktopStandardCards() {
+    const cards = Array.from(document.querySelectorAll('.card.standard-card'));
+
+    // Always reset first so measurements reflect the natural content height.
+    cards.forEach(card => { card.style.height = 'auto'; });
+
+    // Mobile is intentionally content-height only.
+    if (window.matchMedia('(max-width: 520px)').matches) return;
+
+    // Group only regular cards that visually share the same grid row.
+    // Multi-select cards are intentionally excluded from equal-height logic.
+    const rows = new Map();
+    cards.forEach(card => {
+      const top = Math.round(card.getBoundingClientRect().top);
+      if (!rows.has(top)) rows.set(top, []);
+      rows.get(top).push(card);
+    });
+
+    rows.forEach(rowCards => {
+      if (rowCards.length < 2) return;
+      const maxHeight = Math.max(...rowCards.map(card => card.scrollHeight));
+      rowCards.forEach(card => { card.style.height = `${maxHeight}px`; });
+    });
+  }
+
   function render() {
     applyStaticText();
     const grid = document.getElementById('grid');
@@ -1003,6 +1064,7 @@
     });
 
     updateFab();
+    requestAnimationFrame(equalizeDesktopStandardCards);
   }
 
   function persistMySelections() {
@@ -1168,6 +1230,16 @@
   setLang('ru');
   makeConfetti();
   loadState();
+
+  // Recalculate compact desktop row heights after viewport/font changes.
+  let equalizeResizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(equalizeResizeTimer);
+    equalizeResizeTimer = setTimeout(equalizeDesktopStandardCards, 100);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => requestAnimationFrame(equalizeDesktopStandardCards));
+  }
 </script>
 
 </body>
