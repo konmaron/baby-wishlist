@@ -184,6 +184,37 @@
     text-align: center;
   }
 
+  /* ---- delivery info ---- */
+  .delivery-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 620px;
+    margin: 0 auto 28px;
+    padding: 15px 18px;
+    background: rgba(255,255,255,0.86);
+    border: 1.5px solid var(--card-border);
+    border-radius: 16px;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+    box-shadow: 0 8px 22px rgba(201, 94, 128, 0.08);
+  }
+
+  .delivery-info .delivery-icon {
+    font-size: 20px;
+    line-height: 1.35;
+    flex: 0 0 auto;
+  }
+
+  .delivery-info strong { font-weight: 800; }
+  .delivery-info a {
+    color: var(--sky);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .delivery-info a:hover { text-decoration: underline; }
+
   /* ---- section label ---- */
   .section-label {
     display: flex;
@@ -226,10 +257,37 @@
   .card.taken { background: var(--taken-bg); opacity: 0.75; }
   .card.taken:hover { transform: none; box-shadow: none; }
 
-  .badge-icon {
-    font-size: 20px;
-    display: inline-block;
+  /* Ordinary gift cards stay the same height; multi-select cards grow naturally. */
+  .card.standard-card {
+    height: 335px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gift-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 28px;
     margin-bottom: 8px;
+  }
+
+  .badge-icon {
+    font-size: 21px;
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .gift-price {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--sage-deep);
+    background: var(--bg-2);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 5px 9px;
+    white-space: nowrap;
   }
 
   .item-name {
@@ -281,6 +339,7 @@
     margin-top: 6px;
   }
   .select-btn:active { transform: scale(0.98); }
+  .standard-card .select-btn { margin-top: auto; }
 
   .select-btn.available {
     background: var(--sage);
@@ -498,6 +557,14 @@
     <p class="desc" id="hero-desc"></p>
   </header>
 
+  <div class="delivery-info">
+    <span class="delivery-icon" aria-hidden="true">🏠</span>
+    <div>
+      <strong>Ramat Gan, Hatzor 20 — ap 6, 5237337</strong><br>
+      Ksenia Aron · <a href="tel:+972586319793">+972 58-631-9793</a>
+    </div>
+  </div>
+
   <div class="section-label" data-t="sectionLabel"></div>
 
   <div id="grid" class="grid">
@@ -541,6 +608,7 @@
   const GIFTS = [
     {
       id: "g1", type: "single",
+      icon: "🛁", price: { ru: "~150 NIS", en: "~150 NIS" },
       name: { ru: "Стойка «Университа»", en: "\"Universita\" changing stand" },
       desc: {
         ru: "Красно-чёрного цвета, пожалуйста — не выбирайте кричащие цвета. Если такого варианта нет, лучше посоветуйтесь с нами.",
@@ -550,18 +618,24 @@
     },
     {
       id: "g2", type: "single",
+      icon: "🦕", price: { ru: "~150 NIS", en: "~150 NIS" },
       name: { ru: "Одеяло с динозаврами", en: "Dinosaur-print blanket" },
       desc: { ru: "Всё с динозаврами у нас в семье в почёте!", en: "Anything with dinosaurs is a hit in our family!" },
       link: "https://www.terminalx.com/brands/nino/R739650001?color=2094"
     },
     {
       id: "g3", type: "single",
+      icon: "⚽", price: { ru: "~100 NIS", en: "~100 NIS" },
       name: { ru: "Мяч Монтессори (Takane ball)", en: "Montessori Takane ball" },
-      desc: { ru: "Нашли на этом сайте, но подойдёт любой другой магазин или производитель.", en: "Found it on this site, but any other shop or brand works too." },
-      link: "https://www.antal.co.il/product/11024"
+      desc: { ru: "Можно выбрать любой из двух вариантов — или похожий мяч другого производителя.", en: "Either of these two options works — or a similar ball from another brand." },
+      exampleLinks: [
+        "https://www.antal.co.il/product/11024",
+        "https://blablabla.co.il/product/sensory-ball-baby-bunny/"
+      ]
     },
     {
       id: "g4", type: "single",
+      icon: "🪑", price: { ru: "~500 NIS", en: "~500 NIS" },
       name: { ru: "Bugaboo Giraffe — качалка", en: "Bugaboo Giraffe rocker" },
       desc: {
         ru: "У нас уже куплены все части стула, которым планируем пользоваться до 99 лет ребёнка — кроме качалки :)",
@@ -571,12 +645,14 @@
     },
     {
       id: "g5", type: "single",
+      icon: "🏊", price: { ru: "~150–450 NIS", en: "~150–450 NIS" },
       name: { ru: "Play Date — грудничковое плавание", en: "Play Date — infant swimming" },
       desc: { ru: "Куда же без грудничкового плавания! Внизу сайта есть вариант подарочной карты.", en: "Baby swimming is a must! There's a gift-card option near the bottom of the site." },
       link: "https://www.playdate.co.il/"
     },
     {
       id: "g6", type: "multi",
+      icon: "📚", price: { ru: "~50–150 NIS", en: "~50–150 NIS" },
       name: { ru: "Книги для чтения", en: "Books to read" },
       desc: { ru: "Какие же мы без библиотеки для ребёнка? Можно выбрать один вариант или сразу несколько.", en: "What kind of household would we be without a library for the baby? Pick one, or several." },
       items: [
@@ -589,25 +665,28 @@
     },
     {
       id: "g7", type: "single",
+      icon: "🧩", price: { ru: "~150 NIS", en: "~150 NIS" },
       name: { ru: "Коврик для игр", en: "Play mat" },
       desc: { ru: "Indian Bear или Forest Animals — или напишите нам, если найдёте что-то ещё интереснее.", en: "Indian Bear or Forest Animals pattern — or message us if you find something even better." },
       link: "https://www.agalease-baby.co.il/products/12088?variant=43220477509721"
     },
     {
-      id: "g8", type: "multi",
+      id: "g8", type: "single",
+      icon: "👗", price: { ru: "~100–150 NIS", en: "~100–150 NIS" },
       name: { ru: "Праздничная одежда", en: "Dressy outfits" },
       desc: {
-        ru: "У нас невероятное количество ползунков и боди — но если всё же хотите порадовать нас нарядной одеждой, можно выбрать один вариант или несколько (3 мес. для короткого рукава, 3–6 мес. преимущественно для длинного).",
-        en: "We already have an insane number of onesies and bodysuits — but if you'd still like to spoil us with something dressy, you can pick one option or several (3 months for short sleeve, 3–6 months mostly for long sleeve)."
+        ru: "Если хочется порадовать нас нарядной одеждой — вот три варианта. Размер: 3 мес. для короткого рукава, 3–6 мес. преимущественно для длинного.",
+        en: "If you’d like to get something dressy, here are three options. Size: 3 months for short sleeves, mostly 3–6 months for long sleeves."
       },
-      items: [
-        { id: "g8-1", name: { ru: "Вариант 1", en: "Option 1" }, link: "https://www.next.co.il/en/style/su834216/h92655" },
-        { id: "g8-2", name: { ru: "Вариант 2", en: "Option 2" }, link: "https://www.next.co.il/en/style/sv011280/v56068" },
-        { id: "g8-3", name: { ru: "Вариант 3", en: "Option 3" }, link: "https://www.next.co.il/en/style/su833246/h92222" }
+      exampleLinks: [
+        "https://www.next.co.il/en/style/su834216/h92655",
+        "https://www.next.co.il/en/style/sv011280/v56068",
+        "https://www.next.co.il/en/style/su833246/h92222"
       ]
     },
     {
       id: "g9", type: "none",
+      icon: "🥞", price: { ru: "Бесценно", en: "Priceless" },
       name: { ru: "Заморозки", en: "Frozen home-cooked food" },
       desc: {
         ru: "Блинчики, сырники (не мясо) — что-то, что легко разогреть и что не займёт много места в морозилке. Помните: мы не смешиваем молочное и мясное :)",
@@ -616,15 +695,128 @@
     },
     {
       id: "g10", type: "single",
+      icon: "🎁", price: { ru: "Бесконечно", en: "Infinite" },
       name: { ru: "Подарочная карта Buyme", en: "Buyme gift card" },
       desc: { ru: "Всегда актуально.", en: "Always useful." },
       link: "https://buyme.co.il/"
     },
     {
       id: "g11", type: "single",
+      icon: "🍔", price: { ru: "Бесконечно", en: "Infinite" },
       name: { ru: "Подарочная карта Wolt", en: "Wolt gift card" },
       desc: { ru: "Всегда актуально — поговаривают, готовить нам будет некогда ))", en: "Always useful — rumour has it we won't have time to cook ))" },
       link: "https://life.wolt.com/en/isr/howto/wolt-gift-card"
+    }
+,
+    {
+      id: "g12", type: "single",
+      icon: "⛱️", price: { ru: "~400 NIS", en: "~400 NIS" },
+      name: { ru: "Пляжная палатка для моря", en: "Beach tent" },
+      desc: {
+        ru: "Чтобы песочек не залетал, а мы в любое время могли насладиться морем и надышаться морским воздухом.",
+        en: "So the sand stays outside and we can enjoy the sea and fresh sea air whenever we want."
+      },
+      link: "https://blablabla.co.il/product/pop-up-tent-green/"
+    },
+    {
+      id: "g13", type: "single",
+      icon: "🥣", price: { ru: "~250 NIS", en: "~250 NIS" },
+      name: { ru: "Набор посуды", en: "Feeding set" },
+      desc: {
+        ru: "Прикорм будет ещё не скоро, но не успеем оглянуться — и уже пригодится :) Конечно же, с динозаврами!",
+        en: "Solids are still a little way off, but before we know it this will come in handy :) With dinosaurs, of course!"
+      },
+      link: "https://lajosefine.co.il/products/mushie-silicone-feeding-dinosaurs"
+    },
+    {
+      id: "g14", type: "single",
+      icon: "🧸", price: { ru: "~200–500 NIS", en: "~200–500 NIS" },
+      name: { ru: "Игровая зона", en: "Play area fence" },
+      desc: {
+        ru: "Заборчик для игровой зоны, внутрь которой мы положим коврик. Цвет — бежевый или серый.",
+        en: "A fence for the play area, with our play mat inside. Beige or grey, please."
+      },
+      link: "https://www.boomini.co.il/product/%D7%92%D7%93%D7%A8-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA-%D7%A8%D7%A9%D7%AA-%D7%91%D7%A6%D7%91%D7%A2-%D7%A7%D7%A8%D7%9D/"
+    },
+    {
+      id: "g15", type: "single",
+      icon: "🎲", price: { ru: "~150 NIS", en: "~150 NIS" },
+      name: { ru: "Развивающие кубики", en: "Activity cubes" },
+      desc: {
+        ru: "Шуршащие кубики с разными штуками, которые можно тянуть, грызть и с удовольствием изучать.",
+        en: "Crinkly activity cubes with lots of little things to pull, chew and explore."
+      },
+      link: "https://blablabla.co.il/product/set-of-soft-cubes-sailors-bay/"
+    },
+    {
+      id: "g16", type: "single",
+      icon: "🛁", price: { ru: "~180 NIS", en: "~180 NIS" },
+      name: { ru: "Банное полотенце", en: "Hooded bath towel" },
+      desc: {
+        ru: "Приятное, плотное и хорошего качества.",
+        en: "Soft, thick and good quality."
+      },
+      link: "https://blablabla.co.il/product/embroidered-hooded-towel-little-farm/"
+    },
+    {
+      id: "g17", type: "single",
+      icon: "🍓", price: { ru: "~50 NIS", en: "~50 NIS" },
+      name: { ru: "Контейнер для прикорма", en: "Silicone feeder" },
+      desc: {
+        ru: "Будем пробовать фрукты и ягоды.",
+        en: "For trying fruits and berries."
+      },
+      link: "https://blablabla.co.il/product/silicone-fruit-vegetable-feeder-blue/"
+    },
+    {
+      id: "g18", type: "single",
+      icon: "🔵", price: { ru: "~60 NIS", en: "~60 NIS" },
+      name: { ru: "Сенсорный мяч", en: "Sensory ball" },
+      desc: {
+        ru: "Для тренировки захвата, а ещё его можно погрызть :)",
+        en: "For practising grip — and it is chewable too :)"
+      },
+      link: "https://blablabla.co.il/product/sensory-ball-pink/"
+    },
+    {
+      id: "g19", type: "single",
+      icon: "🪣", price: { ru: "~80 NIS", en: "~80 NIS" },
+      name: { ru: "Пирамидка из ведёрок", en: "Stacking cups" },
+      desc: {
+        ru: "100001 игра с пирамидкой — незаменимая вещь :)",
+        en: "100001 ways to play with stacking cups — an indispensable little thing :)"
+      },
+      link: "https://blablabla.co.il/product/stacking-cups-toy-petal/"
+    },
+    {
+      id: "g20", type: "single",
+      icon: "🔺", price: { ru: "~220 NIS", en: "~220 NIS" },
+      name: { ru: "Развивающий треугольник", en: "Activity triangle" },
+      desc: {
+        ru: "Развивает моторику, а главное — с большим зеркалом.",
+        en: "Helps develop motor skills and, most importantly, comes with a big mirror."
+      },
+      link: "https://blablabla.co.il/product/baby-triangle-%d7%9e%d7%a9%d7%95%d7%9c%d7%a9-%d7%a4%d7%a2%d7%99%d7%9c%d7%95%d7%aa-%d7%a8%d7%9a-fairy-garden-little-dutch-activity/"
+    },
+    {
+      id: "g21", type: "single",
+      icon: "🧺", price: { ru: "~130 NIS", en: "~130 NIS" },
+      name: { ru: "Корзинка для хранения игрушек", en: "Toy storage basket" },
+      desc: {
+        ru: "Всё это добро нужно где-то хранить :)",
+        en: "We will need somewhere to store all this stuff :)"
+      },
+      link: "https://blablabla.co.il/product/quilted-storage-basket-large-sage/"
+    },
+    {
+      id: "g22", type: "single",
+      icon: "🏖️", price: { ru: "~150 NIS", en: "~150 NIS" },
+      name: { ru: "Банное пончо", en: "Bath poncho" },
+      desc: {
+        ru: "И на море, и в бассейн.",
+        en: "Perfect for both the beach and the pool."
+      },
+      link: "https://blablabla.co.il/product/poncho-ochre-stripe/"
     }
   ];
   // =========================================================
@@ -727,10 +919,10 @@
 
     GIFTS.forEach((gift, idx) => {
       const card = document.createElement('div');
-      const icon = ICONS[idx % ICONS.length];
+      const icon = gift.icon || ICONS[idx % ICONS.length];
 
       if (gift.type === 'multi') {
-        card.className = 'card';
+        card.className = 'card multi-card';
         let subHtml = gift.items.map(sub => {
           const state = btnState(sub.id);
           const cls = state === 'mine' ? 'mine' : state === 'locked' ? 'locked' : 'available';
@@ -746,7 +938,10 @@
         }).join('');
 
         card.innerHTML = `
-          <span class="badge-icon">${icon}</span>
+          <div class="gift-meta">
+            <span class="badge-icon">${icon}</span>
+            <span class="gift-price">${gift.price ? gift.price[lang] : ''}</span>
+          </div>
           <div class="item-name">${gift.name[lang]}</div>
           <div class="item-desc">${gift.desc[lang]}</div>
           <div class="sub-list">${subHtml}</div>
@@ -757,7 +952,7 @@
       } else {
         const state = btnState(gift.id);
         const isLocked = state === 'locked';
-        card.className = 'card' + (isLocked ? ' taken' : '');
+        card.className = 'card standard-card' + (isLocked ? ' taken' : '');
         const btnCls = state === 'mine' ? 'mine' : state === 'locked' ? 'locked' : 'available';
         const btnLabel = state === 'mine' ? STR[lang].mineBtn : state === 'locked' ? STR[lang].lockedBtn : STR[lang].selectBtn;
 
@@ -768,7 +963,7 @@
         let exampleHtml = '';
         if (gift.exampleLinks) {
           exampleHtml = `<div class="example-links">${gift.exampleLinks.map((l, i) =>
-            `<a class="item-link" href="${l}" target="_blank" rel="noopener noreferrer">${lang==='ru' ? 'Вариант' : 'Option'} ${i+1} →</a>`
+            `<a class="item-link" href="${l}" target="_blank" rel="noopener noreferrer">${lang==='ru' ? 'Посмотреть' : 'View'} ${i+1} →</a>`
           ).join('')}</div>`;
         }
 
@@ -778,7 +973,10 @@
         }
 
         card.innerHTML = `
-          <span class="badge-icon">${icon}</span>
+          <div class="gift-meta">
+            <span class="badge-icon">${icon}</span>
+            <span class="gift-price">${gift.price ? gift.price[lang] : ''}</span>
+          </div>
           <div class="item-name">${gift.name[lang]}</div>
           <div class="item-desc">${gift.desc[lang]}</div>
           ${linkHtml}
@@ -908,6 +1106,16 @@
     try {
       const personal = localStorage.getItem('my-selections');
       mySelections = personal ? JSON.parse(personal) : [];
+
+      // g8 used to have three independently selectable variants. It is now one gift.
+      // Preserve the owner's local selection while removing obsolete IDs.
+      const hadLegacyDressySelection = mySelections.some(id => ['g8-1', 'g8-2', 'g8-3'].includes(id));
+      mySelections = mySelections.filter(id => !['g8-1', 'g8-2', 'g8-3'].includes(id));
+      if (hadLegacyDressySelection && !mySelections.includes('g8')) mySelections.push('g8');
+
+      // Drop any stale IDs that no longer exist in the current wishlist.
+      mySelections = mySelections.filter(id => !!LOOKUP[id]);
+      persistMySelections();
     } catch (e) {
       mySelections = [];
     }
