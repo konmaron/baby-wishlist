@@ -79,7 +79,7 @@
   .lang-switch button {
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 18px;
     letter-spacing: 0.06em;
     background: rgba(255,255,255,0.85);
     backdrop-filter: blur(6px);
@@ -157,7 +157,7 @@
   }
 
   .eyebrow {
-    font-size: 12.5px;
+    font-size: 18px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--sage-deep);
@@ -169,7 +169,7 @@
   h1.name {
     font-family: 'Baloo 2', sans-serif;
     font-weight: 700;
-    font-size: clamp(30px, 5.5vw, 44px);
+    font-size: clamp(34px, 6vw, 48px);
     margin: 0 0 10px;
     text-align: center;
     color: var(--sage-deep);
@@ -180,7 +180,7 @@
     margin: 0 auto;
     color: var(--ink-muted);
     line-height: 1.65;
-    font-size: 15.5px;
+    font-size: 18px;
     text-align: center;
   }
 
@@ -196,7 +196,7 @@
     border: 1.5px solid var(--card-border);
     border-radius: 16px;
     color: var(--ink);
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.55;
     box-shadow: 0 8px 22px rgba(201, 94, 128, 0.08);
   }
@@ -222,7 +222,7 @@
     gap: 12px;
     margin: 30px 0 22px;
     color: var(--sage-deep);
-    font-size: 13px;
+    font-size: 18px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-weight: 800;
@@ -259,7 +259,7 @@
 
   /* Ordinary gift cards stay the same height; multi-select cards grow naturally. */
   .card.standard-card {
-    height: 335px;
+    height: 500px;
     display: flex;
     flex-direction: column;
   }
@@ -274,13 +274,13 @@
   }
 
   .badge-icon {
-    font-size: 21px;
+    font-size: 24px;
     display: inline-block;
     line-height: 1;
   }
 
   .gift-price {
-    font-size: 12.5px;
+    font-size: 18px;
     font-weight: 800;
     color: var(--sage-deep);
     background: var(--bg-2);
@@ -293,7 +293,7 @@
   .item-name {
     font-family: 'Baloo 2', sans-serif;
     font-weight: 600;
-    font-size: 18px;
+    font-size: 20px;
     margin: 0 0 8px;
     line-height: 1.3;
     color: var(--ink);
@@ -301,7 +301,7 @@
 
   .item-desc {
     color: var(--ink-muted);
-    font-size: 13.8px;
+    font-size: 18px;
     line-height: 1.55;
     margin: 0 0 14px;
   }
@@ -311,7 +311,7 @@
     align-items: center;
     gap: 5px;
     color: var(--sky);
-    font-size: 13px;
+    font-size: 18px;
     font-weight: 700;
     text-decoration: none;
     margin: 0 0 6px;
@@ -330,8 +330,8 @@
     width: 100%;
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 13.5px;
-    padding: 12px 14px;
+    font-size: 18px;
+    padding: 13px 14px;
     border-radius: 11px;
     border: none;
     cursor: pointer;
@@ -339,7 +339,19 @@
     margin-top: 6px;
   }
   .select-btn:active { transform: scale(0.98); }
-  .standard-card .select-btn { margin-top: auto; }
+  .standard-card .select-btn {
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+
+  .standard-card .example-links {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 520px) {
+    .card.standard-card { height: 520px; }
+    .wrap { padding-left: 16px; padding-right: 16px; }
+  }
 
   .select-btn.available {
     background: var(--sage);
@@ -382,9 +394,9 @@
   }
   .sub-item.taken { opacity: 0.6; }
   .sub-item-info { flex: 1; min-width: 140px; }
-  .sub-item-name { font-weight: 700; font-size: 13.8px; }
+  .sub-item-name { font-weight: 700; font-size: 18px; }
   .sub-item-info a {
-    font-size: 12px;
+    font-size: 18px;
     color: var(--sky);
     text-decoration: none;
     font-weight: 700;
@@ -393,8 +405,8 @@
   .sub-select-btn {
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 12px;
-    padding: 8px 12px;
+    font-size: 18px;
+    padding: 9px 13px;
     border-radius: 9px;
     border: none;
     cursor: pointer;
@@ -409,7 +421,7 @@
     text-align: center;
     margin-top: 50px;
     color: var(--ink-faint);
-    font-size: 12.5px;
+    font-size: 18px;
     line-height: 1.7;
   }
 
@@ -417,7 +429,7 @@
     text-align: center;
     color: var(--ink-faint);
     padding: 40px 0;
-    font-size: 14px;
+    font-size: 18px;
     grid-column: 1 / -1;
   }
 
@@ -434,7 +446,7 @@
     padding: 14px 20px;
     font-family: 'Nunito', sans-serif;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 18px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -451,7 +463,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 18px;
   }
 
   /* ---- modal ---- */
@@ -490,7 +502,7 @@
   }
   .modal-header h2 {
     font-family: 'Baloo 2', sans-serif;
-    font-size: 20px;
+    font-size: 22px;
     margin: 0;
     color: var(--sage-deep);
   }
@@ -500,7 +512,7 @@
     border-radius: 999px;
     width: 32px;
     height: 32px;
-    font-size: 16px;
+    font-size: 18px;
     cursor: pointer;
     color: var(--ink-muted);
   }
@@ -508,7 +520,7 @@
   .modal-empty {
     text-align: center;
     color: var(--ink-faint);
-    font-size: 14px;
+    font-size: 18px;
     padding: 30px 10px;
   }
 
@@ -521,9 +533,9 @@
     border-bottom: 1px solid var(--bg-2);
   }
   .modal-item:last-child { border-bottom: none; }
-  .modal-item-name { font-weight: 700; font-size: 14px; }
-  .modal-item-parent { font-size: 12px; color: var(--ink-faint); }
-  .modal-item a { font-size: 12px; color: var(--sky); text-decoration: none; font-weight: 700; }
+  .modal-item-name { font-weight: 700; font-size: 18px; }
+  .modal-item-parent { font-size: 18px; color: var(--ink-faint); }
+  .modal-item a { font-size: 18px; color: var(--sky); text-decoration: none; font-weight: 700; }
   .modal-item a:hover { text-decoration: underline; }
   .modal-remove {
     background: transparent;
@@ -531,7 +543,7 @@
     color: var(--ink-faint);
     border-radius: 9px;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: 18px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
